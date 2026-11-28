@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Advertises the Nearby Sharing Fast Initiation beacon while looking for devices, to wake idle Android receivers such as Samsung Galaxy so they can be found.
+- Fixed a crash when the BLE connection is closed during the switch to Wi-Fi, and stopped requesting upgrade mediums that are not allowed.
+
 ## 0.1.15
 
 - Fixed Android devices not being discoverable off the local network on iOS 15: on iOS 15 only, the installer adds a Bluetooth permission record for the AirDrop extension if none exists. Existing permission settings are not overwritten, and a record added by this package is removed on uninstall or downgrade if unchanged.
