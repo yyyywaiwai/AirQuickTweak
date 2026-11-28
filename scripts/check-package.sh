@@ -58,10 +58,26 @@ if [[ -n $icon ]]; then
              var/jb/Library/PreferenceLoader/Preferences/AirQuick@3x.png)
 fi
 check_preferences=0
+check_prefs_bundle=0
 if [[ $package_id == com.yyyywaiwai.airquick ]] && dpkg --compare-versions "$version" ge 0.1.6; then
   check_preferences=1
   required+=("$preferences")
   dpkg-deb -f "$package" Depends | grep -Eq '(^|,)[[:space:]]*preferenceloader([[:space:]]*\([^)]*\))?[[:space:]]*(,|$)' || { echo 'Missing preferenceloader dependency' >&2; exit 1; }
+  if dpkg --compare-versions "$version" ge 0.1.15; then
+    check_prefs_bundle=1
+    prefs_bundle=var/jb/Library/PreferenceBundles/AirQuickPrefs.bundle
+    required+=(
+      "$prefs_bundle/AirQuickPrefs"
+      "$prefs_bundle/Info.plist"
+      "$prefs_bundle/Root.plist"
+      "$prefs_bundle/AirQuick.png"
+      "$prefs_bundle/AirQuick@2x.png"
+      "$prefs_bundle/AirQuick@3x.png"
+      "$prefs_bundle/HeaderIcon.png"
+      "$prefs_bundle/HeaderIcon@2x.png"
+      "$prefs_bundle/HeaderIcon@3x.png"
+    )
+  fi
 fi
 progress_helpers=()
 if [[ $package_id == com.yyyywaiwai.airquick ]] && dpkg --compare-versions "$version" ge 0.1.7; then
@@ -81,6 +97,22 @@ if [[ $check_preferences == 1 ]]; then
   dpkg-deb --fsys-tarfile "$package" | tar -xOf - "$archive_path" > "$plist"
   if [[ -n $icon ]]; then
     [[ $(plutil -extract entry.icon raw -o - "$plist") == AirQuick.png ]] || { echo 'Unexpected PreferenceLoader icon' >&2; exit 1; }
+  fi
+  [[ $(plutil -extract entry.cell raw -o - "$plist") == PSLinkCell &&
+     $(plutil -extract entry.label raw -o - "$plist") == AirQuick ]] || { echo 'Unexpected PreferenceLoader entry' >&2; exit 1; }
+  if [[ $check_prefs_bundle == 1 ]]; then
+    [[ $(plutil -extract entry.bundle raw -o - "$plist") == AirQuickPrefs &&
+       $(plutil -extract entry.detail raw -o - "$plist") == AQRootListController &&
+       $(plutil -extract entry.isController raw -expect bool -o - "$plist") == true ]] || { echo 'Unexpected PreferenceBundle entry' >&2; exit 1; }
+    archive_path=$(awk '{print $NF}' <<< "$contents" | grep -E "^(\./)?$prefs_bundle/Info[.]plist$")
+    dpkg-deb --fsys-tarfile "$package" | tar -xOf - "$archive_path" > "$plist"
+    [[ $(plutil -extract CFBundleExecutable raw -o - "$plist") == AirQuickPrefs &&
+       $(plutil -extract NSPrincipalClass raw -o - "$plist") == AQRootListController &&
+       $(plutil -extract CFBundleShortVersionString raw -o - "$plist") == "$version" ]] || { echo 'Unexpected PreferenceBundle Info.plist' >&2; exit 1; }
+    archive_path=$(awk '{print $NF}' <<< "$contents" | grep -E "^(\./)?$prefs_bundle/Root[.]plist$")
+    dpkg-deb --fsys-tarfile "$package" | tar -xOf - "$archive_path" > "$plist"
+  fi
+  if [[ -n $icon ]]; then
     [[ $(plutil -extract items.2.cell raw -o - "$plist") == PSGroupCell &&
        $(plutil -extract items.2.label raw -expect string -o - "$plist") == 'Quick Share device name' &&
        $(plutil -extract items.3.cell raw -o - "$plist") == PSEditTextCell &&
@@ -94,8 +126,6 @@ if [[ $check_preferences == 1 ]]; then
        $(plutil -extract items.3.PostNotification raw -o - "$plist") == com.yyyywaiwai.airquick/preferences-changed ]] || { echo 'Unexpected Quick Share device name setting' >&2; exit 1; }
   fi
   [[ $(plutil -extract title raw -o - "$plist") == AirQuick &&
-     $(plutil -extract entry.cell raw -o - "$plist") == PSLinkCell &&
-     $(plutil -extract entry.label raw -o - "$plist") == AirQuick &&
      $(plutil -extract items.1.cell raw -o - "$plist") == PSSwitchCell &&
      $(plutil -extract items.1.label raw -o - "$plist") == 'Disable 10min restrictions' &&
      $(plutil -extract items.1.default raw -expect bool -o - "$plist") == false &&
@@ -103,10 +133,15 @@ if [[ $check_preferences == 1 ]]; then
      $(plutil -extract items.1.key raw -o - "$plist") == DisableEveryoneTimeout &&
      $(plutil -extract items.1.PostNotification raw -o - "$plist") == com.yyyywaiwai.airquick/preferences-changed ]] || { echo 'Unexpected PreferenceLoader settings' >&2; exit 1; }
 fi
-for file in \
-  var/jb/Library/MobileSubstrate/DynamicLibraries/AirQuick.dylib \
-  var/jb/Library/Frameworks/AirQuickCore.framework/AirQuickCore \
-  ${progress_helpers[@]+"${progress_helpers[@]}"}; do
+dual_arch_binaries=(
+  var/jb/Library/MobileSubstrate/DynamicLibraries/AirQuick.dylib
+  var/jb/Library/Frameworks/AirQuickCore.framework/AirQuickCore
+  ${progress_helpers[@]+"${progress_helpers[@]}"}
+)
+if [[ $check_prefs_bundle == 1 ]]; then
+  dual_arch_binaries+=("$prefs_bundle/AirQuickPrefs")
+fi
+for file in "${dual_arch_binaries[@]}"; do
   archive_path=$(awk '{print $NF}' <<< "$contents" | grep -E "^(\./)?$file$")
   dpkg-deb --fsys-tarfile "$package" | tar -xOf - "$archive_path" > "$plist"
   archs=(arm64e)

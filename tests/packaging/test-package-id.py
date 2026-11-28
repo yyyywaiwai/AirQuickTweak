@@ -22,7 +22,8 @@ def run(*args, **kwargs):
 def fixture(tmp, name, package, doc_id, sdk=True, architecture='iphoneos-arm64', relations='',
             version='1.0', preferences=True, preferences_key='DisableEveryoneTimeout', preferences_dependency=True, progress=True,
             icons=False, missing_icon=False, ble_helper=True, preferences_icon='AirQuick.png', preferences_name_key='QuickShareDeviceName',
-            preferences_auto_caps='none', preferences_name_label='', preferences_pop_on_return=True):
+            preferences_auto_caps='none', preferences_name_label='', preferences_pop_on_return=True,
+            prefs_bundle=True, prefs_bundle_version=None):
     root = tmp / name
     control = root / 'DEBIAN/control'
     control.parent.mkdir(parents=True)
@@ -55,15 +56,34 @@ def fixture(tmp, name, package, doc_id, sdk=True, architecture='iphoneos-arm64',
     if preferences:
         settings = root / 'var/jb/Library/PreferenceLoader/Preferences/AirQuick.plist'
         settings.parent.mkdir(parents=True)
-        values = plistlib.loads((ROOT / 'layout/Library/PreferenceLoader/Preferences/AirQuick.plist').read_bytes())
-        values['items'][1]['key'] = preferences_key
+        entry_values = plistlib.loads((ROOT / 'layout/Library/PreferenceLoader/Preferences/AirQuick.plist').read_bytes())
+        root_values = plistlib.loads((ROOT / 'Sources/AirQuickPrefs/Resources/Root.plist').read_bytes())
+        root_values['items'][1]['key'] = preferences_key
         if icons:
-            values['entry']['icon'] = preferences_icon
-            values['items'][3]['key'] = preferences_name_key
-            values['items'][3]['autoCaps'] = preferences_auto_caps
-            values['items'][3]['label'] = preferences_name_label
-            values['items'][3]['textFieldShouldPopOnReturn'] = preferences_pop_on_return
-        settings.write_bytes(plistlib.dumps(values))
+            entry_values['entry']['icon'] = preferences_icon
+            root_values['items'][3]['key'] = preferences_name_key
+            root_values['items'][3]['autoCaps'] = preferences_auto_caps
+            root_values['items'][3]['label'] = preferences_name_label
+            root_values['items'][3]['textFieldShouldPopOnReturn'] = preferences_pop_on_return
+        if prefs_bundle:
+            settings.write_bytes(plistlib.dumps(entry_values))
+            bundle = root / 'var/jb/Library/PreferenceBundles/AirQuickPrefs.bundle'
+            bundle.mkdir(parents=True)
+            (bundle / 'AirQuickPrefs').write_text(name)
+            info_values = plistlib.loads((ROOT / 'Sources/AirQuickPrefs/Resources/Info.plist').read_bytes())
+            info_values['CFBundleShortVersionString'] = version if prefs_bundle_version is None else prefs_bundle_version
+            (bundle / 'Info.plist').write_bytes(plistlib.dumps(info_values))
+            (bundle / 'Root.plist').write_bytes(plistlib.dumps(root_values))
+            for filename in ('AirQuick.png', 'AirQuick@2x.png', 'AirQuick@3x.png',
+                             'HeaderIcon.png', 'HeaderIcon@2x.png', 'HeaderIcon@3x.png'):
+                (bundle / filename).write_bytes((ROOT / 'Sources/AirQuickPrefs/Resources' / filename).read_bytes())
+        else:
+            legacy_values = {
+                'title': root_values['title'],
+                'entry': {'cell': 'PSLinkCell', 'label': 'AirQuick', 'icon': entry_values['entry']['icon']},
+                'items': root_values['items'],
+            }
+            settings.write_bytes(plistlib.dumps(legacy_values))
     if icons:
         for filename in ('AirQuick.png', 'AirQuick@2x.png', 'AirQuick@3x.png'):
             if missing_icon and filename == 'AirQuick@3x.png':
@@ -109,6 +129,9 @@ def main():
         wrong_arch = fixture(tmp, 'wrong-arch', NEW, NEW, architecture='all')
         unknown = fixture(tmp, 'unknown', 'invalid.airquick', 'invalid.airquick')
         missing_preferences = fixture(tmp, 'missing-preferences', NEW, NEW, preferences=False)
+        missing_prefs_bundle = fixture(tmp, 'missing-prefs-bundle', NEW, NEW, icons=True, prefs_bundle=False)
+        wrong_prefs_bundle_version = fixture(tmp, 'wrong-prefs-bundle-version', NEW, NEW, icons=True,
+                                             prefs_bundle_version='0.0.1')
         wrong_preferences_key = fixture(tmp, 'wrong-preferences-key', NEW, NEW, preferences_key='WrongKey')
         missing_preferences_dependency = fixture(tmp, 'missing-preferences-dependency', NEW, NEW,
                                                  preferences_dependency=False)
@@ -119,6 +142,8 @@ def main():
                                       (numeric_preferences_auto_caps, False, False),
                                       (inline_preferences_name_label, False, False),
                                       (disabled_preferences_pop_on_return, False, False),
+                                      (missing_prefs_bundle, False, False),
+                                      (wrong_prefs_bundle_version, False, False),
                                       (old, False, False), (old, True, True),
                                       (mismatched, False, False), (mismatched, True, False),
                                       (old_mismatched, True, False),
@@ -145,8 +170,8 @@ def main():
                                  preferences=False, preferences_dependency=False)
             assert run(check, str(historical), env=env).returncode == 0, version
         for version in ('0.1.6', '0.1.6-1'):
-            current = fixture(tmp, f'current-{version}', NEW, NEW, version=version)
-            incomplete = fixture(tmp, f'incomplete-{version}', NEW, NEW, version=version, preferences=False)
+            current = fixture(tmp, f'current-{version}', NEW, NEW, version=version, prefs_bundle=False)
+            incomplete = fixture(tmp, f'incomplete-{version}', NEW, NEW, version=version, preferences=False, prefs_bundle=False)
             assert run(check, str(current), env=env).returncode == 0, version
             assert run(check, str(incomplete), env=env).returncode != 0, version
         print('PreferenceLoader requirements and historical package compatibility checks passed.')

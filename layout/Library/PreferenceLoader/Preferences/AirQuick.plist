@@ -2,70 +2,20 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>title</key>
-    <string>AirQuick</string>
     <key>entry</key>
     <dict>
+        <key>bundle</key>
+        <string>AirQuickPrefs</string>
         <key>cell</key>
         <string>PSLinkCell</string>
-        <key>label</key>
-        <string>AirQuick</string>
+        <key>detail</key>
+        <string>AQRootListController</string>
         <key>icon</key>
         <string>AirQuick.png</string>
+        <key>isController</key>
+        <true/>
+        <key>label</key>
+        <string>AirQuick</string>
     </dict>
-    <key>items</key>
-    <array>
-        <dict>
-            <key>cell</key>
-            <string>PSGroupCell</string>
-            <key>footerText</key>
-            <string>Keeps Everyone enabled until you change the AirDrop receiving setting manually. Nearby devices can continue to discover this iPhone.</string>
-        </dict>
-        <dict>
-            <key>cell</key>
-            <string>PSSwitchCell</string>
-            <key>label</key>
-            <string>Disable 10min restrictions</string>
-            <key>default</key>
-            <false/>
-            <key>defaults</key>
-            <string>com.yyyywaiwai.airquick</string>
-            <key>key</key>
-            <string>DisableEveryoneTimeout</string>
-            <key>PostNotification</key>
-            <string>com.yyyywaiwai.airquick/preferences-changed</string>
-        </dict>
-        <dict>
-            <key>cell</key>
-            <string>PSGroupCell</string>
-            <key>label</key>
-            <string>Quick Share device name</string>
-            <key>footerText</key>
-            <string>Changes the name used for Quick Share only. AirDrop keeps the real device name. Use up to 100 UTF-8 bytes without control characters; blank or invalid names use the system device name. Changes apply when no transfer is in progress.</string>
-        </dict>
-        <dict>
-            <key>cell</key>
-            <string>PSEditTextCell</string>
-            <key>label</key>
-            <string></string>
-            <key>placeholder</key>
-            <string>System device name</string>
-            <key>default</key>
-            <string></string>
-            <key>defaults</key>
-            <string>com.yyyywaiwai.airquick</string>
-            <key>key</key>
-            <string>QuickShareDeviceName</string>
-            <key>noAutoCorrect</key>
-            <true/>
-            <key>autoCaps</key>
-            <string>none</string>
-            <!-- shortcut: native Return assumes an inline cell; use a dedicated cell if an edit pane is introduced. -->
-            <key>textFieldShouldPopOnReturn</key>
-            <true/>
-            <key>PostNotification</key>
-            <string>com.yyyywaiwai.airquick/preferences-changed</string>
-        </dict>
-    </array>
 </dict>
 </plist>
