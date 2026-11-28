@@ -1,0 +1,36 @@
+#!/bin/sh
+set -eu
+if [ "${1:-}" = configure ]; then
+    helper=/var/jb/usr/libexec/AirQuickWiFiHelper
+    if [ -x /var/jb/basebin/jbctl ] && [ -x /var/jb/usr/bin/ldid ]; then
+        hash=$(/var/jb/usr/bin/ldid -h "$helper" | sed -n 's/^CDHash=//p')
+        [ -n "$hash" ] || exit 1
+        for value in $hash; do
+            [ ${#value} = 40 ] || exit 1
+            /var/jb/basebin/jbctl trustcache add "$value"
+        done
+    fi
+    # On iOS 15 the injected AirDrop extension has no Bluetooth TCC grant, so
+    # Nearby's BLE scan never starts even while native AirDrop works. Only add
+    # this exact service/client row if it is absent; the helper owns its marker.
+    case "$(uname -r)" in
+        21.*)
+            ble_helper=/var/jb/usr/libexec/AirQuickBLEPermission
+            [ -x "$ble_helper" ] && [ -x /var/jb/basebin/jbctl ] && [ -x /var/jb/usr/bin/ldid ] || exit 1
+            hash=$(/var/jb/usr/bin/ldid -h "$ble_helper" | sed -n 's/^CDHash=//p')
+            [ -n "$hash" ] || exit 1
+            for value in $hash; do
+                [ ${#value} = 40 ] || exit 1
+                /var/jb/basebin/jbctl trustcache add "$value"
+            done
+            result=$("$ble_helper" grant)
+            if [ "$result" = granted ]; then
+                /var/jb/usr/bin/killall -TERM tccd >/dev/null 2>&1 || true
+            fi
+            ;;
+    esac
+    launchctl bootout system/com.yyyywaiwai.airquick.wifi-helper 2>/dev/null || true
+    launchctl bootstrap system /var/jb/Library/LaunchDaemons/com.yyyywaiwai.airquick.wifi-helper.plist
+    # A respring does not reload the tweak already resident in sharingd.
+    /var/jb/usr/bin/killall -TERM sharingd AirDrop >/dev/null 2>&1 || true
+fi

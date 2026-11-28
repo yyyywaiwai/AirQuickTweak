@@ -1,0 +1,9 @@
+Package: com.yyyywaiwai.airquick.diagnostics
+Name: AirQuick Diagnostics
+Version: 0.2.5
+Architecture: iphoneos-arm64
+Description: On-device AirQuick diagnostics with log recording and sharing app
+Maintainer: yyyywaiwai
+Author: yyyywaiwai
+Section: Tweaks
+Depends: firmware (>= 15.0), mobilesubstrate, uikittools

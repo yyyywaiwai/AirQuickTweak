@@ -1,0 +1,12 @@
+Package: com.yyyywaiwai.airquick
+Name: AirQuick
+Version: 0.1.15
+Architecture: iphoneos-arm64
+Description: Quick Share transport for the native AirDrop interface
+Maintainer: yyyywaiwai
+Author: yyyywaiwai
+Section: Tweaks
+Icon: file:///var/jb/Library/PreferenceLoader/Preferences/AirQuick@3x.png
+Depends: firmware (>= 15.0), mobilesubstrate, ldid, preferenceloader
+Conflicts: dev.airquick
+Replaces: dev.airquick

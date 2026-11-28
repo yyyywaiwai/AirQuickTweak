@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+if [ "${1:-}" = configure ]; then
+    service=com.yyyywaiwai.airquick.diagnostics.logger
+    launchctl=/bin/launchctl
+    [ -x "$launchctl" ] || launchctl=/var/jb/usr/bin/launchctl
+    "$launchctl" bootout "system/$service" >/dev/null 2>&1 || true
+    "$launchctl" bootstrap system /var/jb/Library/LaunchDaemons/$service.plist
+    /var/jb/usr/bin/uicache -p /var/jb/Applications/AirQuickDiagnosticsApp.app
+    # Reload the diagnostic app and companion; never restart the device.
+    /var/jb/usr/bin/killall -TERM AirQuickDiagnosticsApp sharingd AirDrop >/dev/null 2>&1 || true
+fi
