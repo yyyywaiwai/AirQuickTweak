@@ -1,0 +1,12 @@
+/* AirQuick settings. Keys are the English strings used in Root.plist and in the AirQuickPrefs sources. */
+"Keeps Everyone enabled until you change the AirDrop receiving setting manually. Nearby devices can continue to discover this iPhone." = "AirDrop の受信設定を手動で変更するまで、「すべての人」のままにします。その間、近くのデバイスはこの iPhone を検出できます。";
+"Disable 10min restrictions" = "10分間の制限を解除";
+"Quick Share device name" = "Quick Share のデバイス名";
+"Changes the name used for Quick Share only. AirDrop keeps the real device name. Use up to 100 UTF-8 bytes without control characters; blank or invalid names use the system device name. Changes apply when no transfer is in progress." = "Quick Share で使う名前だけを変更します。AirDrop では実際のデバイス名をそのまま使います。名前は UTF-8 で 100 バイトまで設定でき、制御文字は使えません。空欄または無効な名前の場合は、システムのデバイス名を使います。変更は、転送が行われていないときに反映されます。";
+"System device name" = "システムのデバイス名";
+"Third-party licenses" = "サードパーティライセンス";
+"Third-party notices" = "サードパーティに関する通知";
+"License texts" = "ライセンス本文";
+"These texts are read from the license files installed with this package." = "このパッケージと一緒にインストールされたライセンスファイルの内容を表示します。";
+"License files were not found. Reinstall the package to restore them." = "ライセンスファイルが見つかりません。パッケージを再インストールすると復元されます。";
+"This file could not be read." = "このファイルを読み込めませんでした。";

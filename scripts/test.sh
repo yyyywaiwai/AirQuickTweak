@@ -15,6 +15,7 @@ python3 ./tests/packaging/test-install.py
 python3 ./tests/packaging/test-postinst.py
 python3 ./tests/packaging/test-ble-permission.py
 python3 ./tests/packaging/test-preferences.py
+./tests/prefs/test-license-files.sh
 python3 ./tests/packaging/test-icons.py
 ./tests/tweak/test-everyone-timeout.sh
 ./tests/diagnostics/test.sh

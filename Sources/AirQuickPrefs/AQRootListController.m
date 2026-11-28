@@ -1,4 +1,5 @@
 #import "AQRootListController.h"
+#import <Preferences/PSSpecifier.h>
 #import <UIKit/UIKit.h>
 #import <math.h>
 
@@ -12,6 +13,27 @@ static UIFont *AQRoundedFont(CGFloat size, UIFontWeight weight) {
     return descriptor ? [UIFont fontWithDescriptor:descriptor size:size] : base;
 }
 
+NSString *AQLocalizedString(NSString *key) {
+    return [[NSBundle bundleForClass:AQRootListController.class] localizedStringForKey:key value:key table:@"Root"];
+}
+
+// Root.plist keeps the English strings. Localize them here so the result does not depend on which
+// specifier fields Preferences.framework localizes on a given iOS version; a string that is already
+// localized has no entry in the table and is returned unchanged.
+static void AQLocalizeSpecifiers(NSArray<PSSpecifier *> *specifiers) {
+    for (PSSpecifier *specifier in specifiers) {
+        if (specifier.name.length > 0) {
+            specifier.name = AQLocalizedString(specifier.name);
+        }
+        for (NSString *property in @[@"footerText", @"label", @"placeholder"]) {
+            NSString *value = [specifier propertyForKey:property];
+            if ([value isKindOfClass:NSString.class] && value.length > 0) {
+                [specifier setProperty:AQLocalizedString(value) forKey:property];
+            }
+        }
+    }
+}
+
 @interface AQRootListController ()
 @property (nonatomic, strong) UIView *aqHeaderView;
 @end
@@ -21,6 +43,7 @@ static UIFont *AQRoundedFont(CGFloat size, UIFontWeight weight) {
 - (NSArray *)specifiers {
     if (!_specifiers) {
         _specifiers = [self loadSpecifiersFromPlistName:@"Root" target:self];
+        AQLocalizeSpecifiers(_specifiers);
     }
     return _specifiers;
 }

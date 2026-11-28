@@ -76,6 +76,9 @@ if [[ $package_id == com.yyyywaiwai.airquick ]] && dpkg --compare-versions "$ver
       "$prefs_bundle/HeaderIcon.png"
       "$prefs_bundle/HeaderIcon@2x.png"
       "$prefs_bundle/HeaderIcon@3x.png"
+      "$prefs_bundle/en.lproj/Root.strings"
+      "$prefs_bundle/ja.lproj/Root.strings"
+      "$prefs_bundle/zh-Hans.lproj/Root.strings"
     )
   fi
 fi
@@ -111,6 +114,10 @@ if [[ $check_preferences == 1 ]]; then
        $(plutil -extract CFBundleShortVersionString raw -o - "$plist") == "$version" ]] || { echo 'Unexpected PreferenceBundle Info.plist' >&2; exit 1; }
     archive_path=$(awk '{print $NF}' <<< "$contents" | grep -E "^(\./)?$prefs_bundle/Root[.]plist$")
     dpkg-deb --fsys-tarfile "$package" | tar -xOf - "$archive_path" > "$plist"
+    item_count=$(plutil -extract items raw -expect array -o - "$plist") && [[ $item_count =~ ^[1-9][0-9]*$ ]] || { echo 'Unexpected third-party licenses link' >&2; exit 1; }
+    last_item=$((item_count - 1))
+    [[ $(plutil -extract "items.$last_item.cell" raw -o - "$plist") == PSLinkCell &&
+       $(plutil -extract "items.$last_item.detail" raw -o - "$plist") == AQLicensesListController ]] || { echo 'Unexpected third-party licenses link' >&2; exit 1; }
   fi
   if [[ -n $icon ]]; then
     [[ $(plutil -extract items.2.cell raw -o - "$plist") == PSGroupCell &&

@@ -1,0 +1,12 @@
+/* AirQuick settings. Keys are the English strings used in Root.plist and in the AirQuickPrefs sources. */
+"Keeps Everyone enabled until you change the AirDrop receiving setting manually. Nearby devices can continue to discover this iPhone." = "Keeps Everyone enabled until you change the AirDrop receiving setting manually. Nearby devices can continue to discover this iPhone.";
+"Disable 10min restrictions" = "Disable 10min restrictions";
+"Quick Share device name" = "Quick Share device name";
+"Changes the name used for Quick Share only. AirDrop keeps the real device name. Use up to 100 UTF-8 bytes without control characters; blank or invalid names use the system device name. Changes apply when no transfer is in progress." = "Changes the name used for Quick Share only. AirDrop keeps the real device name. Use up to 100 UTF-8 bytes without control characters; blank or invalid names use the system device name. Changes apply when no transfer is in progress.";
+"System device name" = "System device name";
+"Third-party licenses" = "Third-party licenses";
+"Third-party notices" = "Third-party notices";
+"License texts" = "License texts";
+"These texts are read from the license files installed with this package." = "These texts are read from the license files installed with this package.";
+"License files were not found. Reinstall the package to restore them." = "License files were not found. Reinstall the package to restore them.";
+"This file could not be read." = "This file could not be read.";

@@ -36,7 +36,7 @@ AirQuickBLEPermission_INSTALL_PATH := /usr/libexec
 include $(THEOS_MAKE_PATH)/tool.mk
 
 BUNDLE_NAME := AirQuickPrefs
-AirQuickPrefs_FILES := Sources/AirQuickPrefs/AQRootListController.m
+AirQuickPrefs_FILES := $(wildcard Sources/AirQuickPrefs/*.m)
 AirQuickPrefs_RESOURCE_DIRS := Sources/AirQuickPrefs/Resources
 AirQuickPrefs_FRAMEWORKS := UIKit Foundation
 AirQuickPrefs_LDFLAGS := -F"$(CURDIR)/Sources/AirQuickPrefs/Stubs" -framework Preferences

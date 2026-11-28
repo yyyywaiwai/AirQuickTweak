@@ -1,0 +1,12 @@
+/* AirQuick settings. Keys are the English strings used in Root.plist and in the AirQuickPrefs sources. */
+"Keeps Everyone enabled until you change the AirDrop receiving setting manually. Nearby devices can continue to discover this iPhone." = "在你手动更改“隔空投送”的接收设置之前，一直保持“所有人”。在此期间，附近的设备可以持续发现这台 iPhone。";
+"Disable 10min restrictions" = "解除 10 分钟限制";
+"Quick Share device name" = "Quick Share 设备名称";
+"Changes the name used for Quick Share only. AirDrop keeps the real device name. Use up to 100 UTF-8 bytes without control characters; blank or invalid names use the system device name. Changes apply when no transfer is in progress." = "仅更改 Quick Share 使用的名称，“隔空投送”仍使用设备的实际名称。名称最多 100 个 UTF-8 字节，且不能包含控制字符；留空或名称无效时，将使用系统设备名称。更改会在没有传输进行时生效。";
+"System device name" = "系统设备名称";
+"Third-party licenses" = "第三方许可";
+"Third-party notices" = "第三方声明";
+"License texts" = "许可证全文";
+"These texts are read from the license files installed with this package." = "此处显示随本软件包一同安装的许可证文件内容。";
+"License files were not found. Reinstall the package to restore them." = "未找到许可证文件。重新安装软件包即可恢复。";
+"This file could not be read." = "无法读取此文件。";

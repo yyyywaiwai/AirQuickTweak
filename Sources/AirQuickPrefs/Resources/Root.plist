@@ -57,6 +57,18 @@
             <key>PostNotification</key>
             <string>com.yyyywaiwai.airquick/preferences-changed</string>
         </dict>
+        <dict>
+            <key>cell</key>
+            <string>PSGroupCell</string>
+        </dict>
+        <dict>
+            <key>cell</key>
+            <string>PSLinkCell</string>
+            <key>label</key>
+            <string>Third-party licenses</string>
+            <key>detail</key>
+            <string>AQLicensesListController</string>
+        </dict>
     </array>
 </dict>
 </plist>

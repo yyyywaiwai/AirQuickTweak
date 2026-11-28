@@ -4,6 +4,8 @@
 
 - Advertises the Nearby Sharing Fast Initiation beacon while looking for devices, to wake idle Android receivers such as Samsung Galaxy so they can be found.
 - Fixed a crash when the BLE connection is closed during the switch to Wi-Fi, and stopped requesting upgrade mediums that are not allowed.
+- Added a "Third-party licenses" page, opened from the bottom of the settings page, that shows the license files installed with the package.
+- The settings page is now localized in Japanese and Simplified Chinese.
 
 ## 0.1.15
 
@@ -16,7 +18,7 @@
 ## 0.1.13
 
 - Fixed iPhones running AirQuick not finding each other off a shared LAN: peer-to-peer is enabled on the Nearby Wi-Fi LAN Bonjour browser, listener and connections.
-- Fixed BLE advertisement retrieval: falls back to GATT when L2CAP cannot deliver the advertisement, empty GATT reads are retried, and Apple-format local-name advertisements are no longer hidden by empty or unrelated service data. Advertisement retrieval during a send uses a separate BLE central so discovery does not disturb the transfer.
+- Fixed BLE advertisement retrieval: it now falls back to GATT when L2CAP cannot deliver the advertisement, empty GATT reads are retried, and Apple-format local-name advertisements are no longer hidden by empty or unrelated service data. Advertisement retrieval during a send uses a separate BLE central so discovery does not disturb the transfer.
 - Discovery start failures are retried while receiving or discovery is still requested.
 - Windows compatibility: includes the attachment ID / payload ID handling and the normalization of UTF-8 file names and root-relative folders.
 - Restored `Conflicts` / `Replaces` so the old `dev.airquick` package cannot coexist with this one.
@@ -65,7 +67,7 @@
 - When the devices share no LAN, the transfer now upgrades automatically from BLE to the transfer Wi-Fi network the Android device creates.
 - Fixed the initial connection retry, request release after failure or cancel, scan resumption, and file races and timeouts during the switch.
 - Fixed transfers of several hundred MB failing midway: Nearby temporary data is now released per chunk so the AirDrop extension stays under its memory limit.
-- Fixed a crash right after consent with Japanese device names, Wi-Fi frames being read as BLE, and allowed initial connections over BLE and Wi-Fi LAN.
+- Fixed a crash right after consent with Japanese device names and Wi-Fi frames being read as BLE, and allowed initial connections over BLE and Wi-Fi LAN.
 
 ## 0.1.1
 

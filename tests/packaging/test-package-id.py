@@ -23,7 +23,8 @@ def fixture(tmp, name, package, doc_id, sdk=True, architecture='iphoneos-arm64',
             version='1.0', preferences=True, preferences_key='DisableEveryoneTimeout', preferences_dependency=True, progress=True,
             icons=False, missing_icon=False, ble_helper=True, preferences_icon='AirQuick.png', preferences_name_key='QuickShareDeviceName',
             preferences_auto_caps='none', preferences_name_label='', preferences_pop_on_return=True,
-            prefs_bundle=True, prefs_bundle_version=None):
+            prefs_bundle=True, prefs_bundle_version=None, prefs_localizations=('en', 'ja', 'zh-Hans'),
+            prefs_license_link_last=True):
     root = tmp / name
     control = root / 'DEBIAN/control'
     control.parent.mkdir(parents=True)
@@ -73,9 +74,13 @@ def fixture(tmp, name, package, doc_id, sdk=True, architecture='iphoneos-arm64',
             info_values = plistlib.loads((ROOT / 'Sources/AirQuickPrefs/Resources/Info.plist').read_bytes())
             info_values['CFBundleShortVersionString'] = version if prefs_bundle_version is None else prefs_bundle_version
             (bundle / 'Info.plist').write_bytes(plistlib.dumps(info_values))
+            if not prefs_license_link_last:
+                root_values['items'].append({'cell': 'PSGroupCell'})
             (bundle / 'Root.plist').write_bytes(plistlib.dumps(root_values))
             for filename in ('AirQuick.png', 'AirQuick@2x.png', 'AirQuick@3x.png',
-                             'HeaderIcon.png', 'HeaderIcon@2x.png', 'HeaderIcon@3x.png'):
+                             'HeaderIcon.png', 'HeaderIcon@2x.png', 'HeaderIcon@3x.png',
+                             *(f'{language}.lproj/Root.strings' for language in prefs_localizations)):
+                (bundle / filename).parent.mkdir(exist_ok=True)
                 (bundle / filename).write_bytes((ROOT / 'Sources/AirQuickPrefs/Resources' / filename).read_bytes())
         else:
             legacy_values = {
@@ -132,6 +137,10 @@ def main():
         missing_prefs_bundle = fixture(tmp, 'missing-prefs-bundle', NEW, NEW, icons=True, prefs_bundle=False)
         wrong_prefs_bundle_version = fixture(tmp, 'wrong-prefs-bundle-version', NEW, NEW, icons=True,
                                              prefs_bundle_version='0.0.1')
+        missing_prefs_localization = fixture(tmp, 'missing-prefs-localization', NEW, NEW, icons=True,
+                                             prefs_localizations=('en', 'ja'))
+        misplaced_license_link = fixture(tmp, 'misplaced-license-link', NEW, NEW, icons=True,
+                                         prefs_license_link_last=False)
         wrong_preferences_key = fixture(tmp, 'wrong-preferences-key', NEW, NEW, preferences_key='WrongKey')
         missing_preferences_dependency = fixture(tmp, 'missing-preferences-dependency', NEW, NEW,
                                                  preferences_dependency=False)
@@ -144,6 +153,8 @@ def main():
                                       (disabled_preferences_pop_on_return, False, False),
                                       (missing_prefs_bundle, False, False),
                                       (wrong_prefs_bundle_version, False, False),
+                                      (missing_prefs_localization, False, False),
+                                      (misplaced_license_link, False, False),
                                       (old, False, False), (old, True, True),
                                       (mismatched, False, False), (mismatched, True, False),
                                       (old_mismatched, True, False),
