@@ -1,4 +1,4 @@
-// Host test for Sources/AirQuickPrefs/AQLicenseFiles.m: the helpers behind the "Third-party licenses" page.
+// Host test for Sources/AirQuickPrefs/AQLicenseFiles.m: the helpers behind the "Licenses" page.
 // Usage: license-files <empty scratch directory>   (see test-license-files.sh)
 #import <Foundation/Foundation.h>
 #import "AQLicenseFiles.h"
@@ -65,13 +65,13 @@ int main(int argc, char **argv) {
         AQCheck([manager createDirectoryAtPath:directory withIntermediateDirectories:YES attributes:nil error:NULL],
                 @"cannot create %@", directory);
 
-        // The 15 files the package installs (Makefile after-stage), deliberately not in display order.
+        // The 16 files the package installs (Makefile after-stage), deliberately not in display order.
         NSArray<NSString *> *installed = @[
             @"UTF8Range-LICENSE", @"UKEY2-NOTICE", @"UKEY2-LICENSE", @"NlohmannJson-LICENSE", @"MurmurHash3-source.txt",
             @"GoogleProtobuf-LICENSE", @"GoogleNearby-LICENSE", @"BoringSSL-LICENSE", @"Abseil-LICENSE", @"ASN1-LICENSE",
-            @"BigInt-LICENSE", @"SwiftECC-LICENSE", @"SwiftProtobuf-LICENSE", @"NearDrop-UNLICENSE", @"THIRD_PARTY_NOTICES.md",
+            @"BigInt-LICENSE", @"SwiftECC-LICENSE", @"SwiftProtobuf-LICENSE", @"LICENSE", @"NearDrop-UNLICENSE", @"THIRD_PARTY_NOTICES.md",
         ];
-        AQCheck(installed.count == 15, @"fixture must list the 15 installed files");
+        AQCheck(installed.count == 16, @"fixture must list the 16 installed files");
         for (NSString *name in installed) {
             AQWrite(directory, name, [AQTextOf(name) dataUsingEncoding:NSUTF8StringEncoding]);
         }
@@ -92,14 +92,14 @@ int main(int argc, char **argv) {
         // Notices first, then by file name ignoring case: "Abseil" sorts before "ASN1" (byte order would not).
         NSArray<NSString *> *expectedNames = @[
             @"THIRD_PARTY_NOTICES.md", @"Abseil-LICENSE", @"ASN1-LICENSE", @"BigInt-LICENSE", @"BoringSSL-LICENSE",
-            @"GoogleNearby-LICENSE", @"GoogleProtobuf-LICENSE", @"MurmurHash3-source.txt", @"NearDrop-UNLICENSE",
+            @"GoogleNearby-LICENSE", @"GoogleProtobuf-LICENSE", @"LICENSE", @"MurmurHash3-source.txt", @"NearDrop-UNLICENSE",
             @"NlohmannJson-LICENSE", @"Oversized-LICENSE", @"SwiftECC-LICENSE", @"SwiftProtobuf-LICENSE",
             @"UKEY2-LICENSE", @"UKEY2-NOTICE", @"UTF8Range-LICENSE",
         ];
         // X-LICENSE -> X, X-UNLICENSE -> X, X-NOTICE -> X (NOTICE), X-source.txt -> X (source), otherwise the file name.
         NSArray<NSString *> *expectedTitles = @[
             @"THIRD_PARTY_NOTICES.md", @"Abseil", @"ASN1", @"BigInt", @"BoringSSL",
-            @"GoogleNearby", @"GoogleProtobuf", @"MurmurHash3 (source)", @"NearDrop",
+            @"GoogleNearby", @"GoogleProtobuf", @"AirQuick (AGPL-3.0-only)", @"MurmurHash3 (source)", @"NearDrop",
             @"NlohmannJson", @"Oversized", @"SwiftECC", @"SwiftProtobuf",
             @"UKEY2", @"UKEY2 (NOTICE)", @"UTF8Range",
         ];

@@ -26,6 +26,7 @@ static const off_t AQLicenseMaximumTextSize = 1024 * 1024;
 }
 
 + (NSString *)titleForFileName:(NSString *)fileName {
+    if ([fileName isEqualToString:@"LICENSE"]) return @"AirQuick (AGPL-3.0-only)";
     static NSString *const rules[][2] = {
         {@"-UNLICENSE", @""},
         {@"-LICENSE", @""},

@@ -18,7 +18,7 @@ static NSString *const AQLicenseFallbackDirectory = @"/var/jb/usr/share/doc/com.
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.title = AQLocalizedString(@"Third-party licenses");
+    self.title = AQLocalizedString(@"Licenses");
 }
 
 - (NSMutableArray *)aq_buildSpecifiers {
@@ -38,7 +38,7 @@ static NSString *const AQLicenseFallbackDirectory = @"/var/jb/usr/share/doc/com.
 
     [specifiers addObject:[self aq_groupWithIdentifier:@"AQLicensesNoticesGroup"
                                                   name:nil
-                                                footer:AQLocalizedString(@"These texts are read from the license files installed with this package.")]];
+                                                footer:AQLocalizedString(@"AirQuick is licensed under AGPL-3.0-only. Third-party components retain their own licenses.")]];
     NSMutableArray *texts = [NSMutableArray array];
     for (AQLicenseFile *file in files) {
         if (file.isNotices) {

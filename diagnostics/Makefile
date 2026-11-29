@@ -23,4 +23,4 @@ include $(THEOS_MAKE_PATH)/aggregate.mk
 
 after-stage::
 	mkdir -p "$(THEOS_STAGING_DIR)/usr/share/doc/com.yyyywaiwai.airquick.diagnostics"
-	cp README.md licenses/* "$(THEOS_STAGING_DIR)/usr/share/doc/com.yyyywaiwai.airquick.diagnostics/"
+	cp ../LICENSE README.md licenses/* "$(THEOS_STAGING_DIR)/usr/share/doc/com.yyyywaiwai.airquick.diagnostics/"

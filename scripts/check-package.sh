@@ -32,6 +32,7 @@ required=(
 )
 if [[ $legacy == 0 ]]; then
   required+=(
+    "$doc/LICENSE"
     "$doc/GoogleNearby-LICENSE"
     "$doc/GoogleProtobuf-LICENSE"
     "$doc/UTF8Range-LICENSE"

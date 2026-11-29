@@ -4,7 +4,7 @@ English | [日本語](README.ja.md)
 
 AirQuick is a tweak for rootless jailbroken iOS that lets the stock AirDrop sheet send files to and receive files from Android devices over Quick Share, alongside normal AirDrop with Apple devices. It is injected into `sharingd` and `AirDrop` and adds no new buttons or screens to the share sheet.
 
-**Experimental.** Transfers, save locations, stock UI behavior and device stability still have unresolved issues. Back up your data and make sure you know how to remove the package before installing.
+Transfers, save locations, stock UI behavior and device stability still have unresolved issues. Back up your data and make sure you know how to remove the package before installing.
 
 ## Features
 
@@ -242,7 +242,7 @@ Open Settings → AirQuick. The page follows the iOS language (English, Japanese
 
 - **Disable 10min restrictions** (default off) — while on, choosing Everyone is not reverted after 10 minutes. The switch does not switch to Everyone by itself, and manual changes to Receiving Off / Contacts Only still apply. When turned off, the stock limit resumes from the original Everyone selection time. **While this is on, nearby devices can keep discovering the iPhone until you change the receiving setting.**
 - **Quick Share device name** — the name used for Quick Share only; AirDrop and the system device name are unchanged. Up to 100 UTF-8 bytes without control characters; a blank or invalid name uses the system device name. Changes apply when no transfer is in progress.
-- **Third-party licenses** — at the bottom of the page. It opens a page with the third-party notices and each license text, read from the license files that the package installs under `/var/jb/usr/share/doc/com.yyyywaiwai.airquick/`.
+- **Licenses** — at the bottom of the page. It opens a page with the AirQuick AGPLv3 license text and the third-party notices and licenses, read from the license files that the package installs under `/var/jb/usr/share/doc/com.yyyywaiwai.airquick/`.
 
 ## Limitations
 
@@ -299,6 +299,8 @@ Other entry points:
 - [AirQuickApp](https://github.com/yyyywaiwai/AirQuickApp) — the same transport as a standalone app for non-jailbroken iOS.
 - [AirQuick-research](https://github.com/yyyywaiwai/AirQuick-research) — research notes and device validation reports.
 
-## Third-party notices
+## License
 
-See [THIRD_PARTY_NOTICES.md](https://github.com/yyyywaiwai/AirQuickCore/blob/main/THIRD_PARTY_NOTICES.md); the binary package also ships the license texts under `/var/jb/usr/share/doc/com.yyyywaiwai.airquick/`, and the same files can be read on the device in Settings → AirQuick → Third-party licenses. Quick Share and AirDrop are trademarks of their respective owners; this project is not affiliated with Google or Apple.
+Original work in AirQuickTweak is licensed under the [GNU Affero General Public License v3.0 (AGPL-3.0-only)](LICENSE). Third-party code and assets retain their respective licenses.
+
+See [THIRD_PARTY_NOTICES.md](https://github.com/yyyywaiwai/AirQuickCore/blob/main/THIRD_PARTY_NOTICES.md); the binary package also ships the license texts under `/var/jb/usr/share/doc/com.yyyywaiwai.airquick/`, and the same files can be read on the device in Settings → AirQuick → Licenses. Quick Share and AirDrop are trademarks of their respective owners; this project is not affiliated with Google or Apple.

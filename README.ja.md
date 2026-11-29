@@ -4,7 +4,7 @@
 
 AirQuick は、rootless 脱獄環境の iOS で、純正の AirDrop 画面から Android 端末と Quick Share で送受信できるようにする tweak です。Apple 端末との通常の AirDrop と併用できます。`sharingd` と `AirDrop` に読み込まれ、共有画面に新しいボタンや切替画面は追加しません。
 
-**実験段階です。** 通信、保存先、純正 UI の状態、端末の安定性には未解決の点があります。導入前にデータをバックアップし、削除手順を確認してください。
+通信、保存先、純正 UI の状態、端末の安定性には未解決の点があります。導入前にデータをバックアップし、削除手順を確認してください。
 
 ## 機能
 
@@ -242,7 +242,7 @@ iOS 15 のみ、インストール時に AirDrop 拡張の Bluetooth 権限レ�
 
 - 「10分間の制限を解除」（Disable 10min restrictions、既定は OFF）: ON の間、AirDrop の「すべての人」は 10 分後に自動解除されません。このスイッチだけでは「すべての人」には変更されず、「受信しない」「連絡先のみ」への手動の切り替えはそのまま反映します。OFF に戻すと、元の選択時刻を基準に純正の期限監視を再開します。**ON の間は、手動で公開範囲を変えるまで近くの端末から発見され続けます。**
 - 「Quick Share のデバイス名」（Quick Share device name）: Quick Share で使う名前を設定します。純正 AirDrop とシステムの端末名は変更しません。制御文字を除く UTF-8 で 100 バイトまでです。空欄または無効な名前の場合はシステムの端末名を使います。変更は転送がないときに反映されます。
-- 「サードパーティライセンス」（Third-party licenses）: 設定ページの一番下にあります。「サードパーティに関する通知」と各ライセンスの本文を表示するページを開きます。内容は、パッケージが `/var/jb/usr/share/doc/com.yyyywaiwai.airquick/` にインストールするライセンスファイルから読み込みます。
+- 「ライセンス」: 設定ページの一番下にあります。AirQuick の AGPLv3 本文と、サードパーティの通知・ライセンス本文を読めます。内容は、パッケージが `/var/jb/usr/share/doc/com.yyyywaiwai.airquick/` にインストールするライセンスファイルから読み込みます。
 
 ## 制限
 
@@ -299,6 +299,8 @@ iproxy --source 127.0.0.1 --udid <UDID> 2222:22
 - [AirQuickApp](https://github.com/yyyywaiwai/AirQuickApp) — 同じ通信コアを使う、未脱獄 iOS 向けの独立アプリ。
 - [AirQuick-research](https://github.com/yyyywaiwai/AirQuick-research) — 調査メモと実機検証の記録。
 
-## 依存コードのライセンス
+## ライセンス
 
-[THIRD_PARTY_NOTICES.md](https://github.com/yyyywaiwai/AirQuickCore/blob/main/THIRD_PARTY_NOTICES.md) を参照してください。バイナリパッケージには `/var/jb/usr/share/doc/com.yyyywaiwai.airquick/` にライセンス本文を同梱しています。同じファイルは端末の「設定」→「AirQuick」→「サードパーティライセンス」でも読めます。Quick Share と AirDrop はそれぞれの所有者の商標であり、このプロジェクトは Google および Apple とは無関係です。
+AirQuickTweak の独自部分には [GNU Affero General Public License v3.0（AGPL-3.0-only）](LICENSE) が適用されます。第三者のコードや素材には、それぞれのライセンスが適用されます。
+
+[THIRD_PARTY_NOTICES.md](https://github.com/yyyywaiwai/AirQuickCore/blob/main/THIRD_PARTY_NOTICES.md) を参照してください。バイナリパッケージには `/var/jb/usr/share/doc/com.yyyywaiwai.airquick/` にライセンス本文を同梱しています。同じファイルは端末の「設定」→「AirQuick」→「ライセンス」でも読めます。Quick Share と AirDrop はそれぞれの所有者の商標であり、このプロジェクトは Google および Apple とは無関係です。

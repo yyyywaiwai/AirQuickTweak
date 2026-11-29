@@ -96,12 +96,12 @@ def main():
     assert preferences['items'][-2] == {'cell': 'PSGroupCell'}
     assert preferences['items'][-1] == {
         'cell': 'PSLinkCell',
-        'label': 'Third-party licenses',
+        'label': 'Licenses',
         'detail': 'AQLicensesListController',
     }
 
     expected_keys = localized_keys(preferences)
-    assert 'Third-party licenses' in expected_keys and 'This file could not be read.' in expected_keys, expected_keys
+    assert 'Licenses' in expected_keys and 'This file could not be read.' in expected_keys, expected_keys
     for language in LOCALIZATIONS:
         path = PREFS_RESOURCES / f'{language}.lproj' / 'Root.strings'
         assert path.is_file(), path

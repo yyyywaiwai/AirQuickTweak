@@ -64,6 +64,7 @@ after-stage:: verify-core-framework
 	mkdir -p "$(THEOS_STAGING_DIR)/Library/Frameworks/AirQuickCore.framework" "$(THEOS_STAGING_DIR)/usr/share/doc/com.yyyywaiwai.airquick"
 	cp "$(AQ_CORE_DERIVED_DATA)/Build/Products/Release-iphoneos/AirQuickCore.framework/AirQuickCore" "$(AQ_CORE_DERIVED_DATA)/Build/Products/Release-iphoneos/AirQuickCore.framework/Info.plist" "$(THEOS_STAGING_DIR)/Library/Frameworks/AirQuickCore.framework/"
 	ldid -S "$(THEOS_STAGING_DIR)/Library/Frameworks/AirQuickCore.framework/AirQuickCore"
+	cp LICENSE "$(THEOS_STAGING_DIR)/usr/share/doc/com.yyyywaiwai.airquick/"
 	cp AirQuickCore/vendor/NearDrop/UNLICENSE "$(THEOS_STAGING_DIR)/usr/share/doc/com.yyyywaiwai.airquick/NearDrop-UNLICENSE"
 	cp "$(AQ_SOURCE_PACKAGES_DIR)/checkouts/swift-protobuf/LICENSE.txt" "$(THEOS_STAGING_DIR)/usr/share/doc/com.yyyywaiwai.airquick/SwiftProtobuf-LICENSE"
 	cp "$(AQ_SOURCE_PACKAGES_DIR)/checkouts/SwiftECC/LICENSE" "$(THEOS_STAGING_DIR)/usr/share/doc/com.yyyywaiwai.airquick/SwiftECC-LICENSE"

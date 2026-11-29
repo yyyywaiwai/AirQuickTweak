@@ -65,7 +65,7 @@
             <key>cell</key>
             <string>PSLinkCell</string>
             <key>label</key>
-            <string>Third-party licenses</string>
+            <string>Licenses</string>
             <key>detail</key>
             <string>AQLicensesListController</string>
         </dict>
