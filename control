@@ -1,6 +1,6 @@
 Package: com.yyyywaiwai.airquick
 Name: AirQuick
-Version: 0.1.15
+Version: 1.0.0
 Architecture: iphoneos-arm64
 Description: Quick Share transport for the native AirDrop interface
 Maintainer: yyyywaiwai

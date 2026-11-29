@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.0.0
 
+- Added support for sending and receiving via Quick Share on Samsung Galaxy devices.
+- Documented the AirQuick license (AGPL-3.0-only) in Settings.
 - Advertises the Nearby Sharing Fast Initiation beacon while looking for devices, to wake idle Android receivers such as Samsung Galaxy so they can be found.
 - Fixed a crash when the BLE connection is closed during the switch to Wi-Fi, and stopped requesting upgrade mediums that are not allowed.
 - Added a "Third-party licenses" page, opened from the bottom of the settings page, that shows the license files installed with the package.
