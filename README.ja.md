@@ -6,6 +6,8 @@ AirQuick は、rootless 脱獄環境の iOS で、純正の AirDrop 画面から
 
 通信、保存先、純正 UI の状態、端末の安定性には未解決の点があります。導入前にデータをバックアップし、削除手順を確認してください。
 
+<img src="havoc/ja/01-send.png" alt="AirDrop の画面から Android に送信" width="46%"> <img src="havoc/ja/02-receive.png" alt="Android から届いた共有を AirDrop の通知で受け入れる" width="46%">
+
 ## 機能
 
 - Android 端末が純正 AirDrop 画面の候補に表示されます。

@@ -6,6 +6,8 @@ AirQuick is a tweak for rootless jailbroken iOS that lets the stock AirDrop shee
 
 Transfers, save locations, stock UI behavior and device stability still have unresolved issues. Back up your data and make sure you know how to remove the package before installing.
 
+<img src="havoc/en-US/01-send.png" alt="Send from the AirDrop sheet to Android" width="46%"> <img src="havoc/en-US/02-receive.png" alt="Accept a transfer from Android in the AirDrop prompt" width="46%">
+
 ## Features
 
 - Android devices appear as candidates in the stock AirDrop screen.
