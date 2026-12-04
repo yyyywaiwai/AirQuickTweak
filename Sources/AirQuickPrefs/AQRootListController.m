@@ -48,6 +48,11 @@ static void AQLocalizeSpecifiers(NSArray<PSSpecifier *> *specifiers) {
     return _specifiers;
 }
 
+- (void)openGitHub:(PSSpecifier *)specifier {
+    NSURL *url = [NSURL URLWithString:@"https://github.com/yyyywaiwai/AirQuickTweak"];
+    [UIApplication.sharedApplication openURL:url options:@{} completionHandler:nil];
+}
+
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.aqHeaderView = [self aq_buildHeaderView];

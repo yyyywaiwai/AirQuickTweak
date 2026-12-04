@@ -69,6 +69,14 @@
             <key>detail</key>
             <string>AQLicensesListController</string>
         </dict>
+        <dict>
+            <key>cell</key>
+            <string>PSButtonCell</string>
+            <key>label</key>
+            <string>GitHub</string>
+            <key>action</key>
+            <string>openGitHub:</string>
+        </dict>
     </array>
 </dict>
 </plist>
