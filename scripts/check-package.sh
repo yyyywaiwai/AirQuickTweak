@@ -116,9 +116,13 @@ if [[ $check_preferences == 1 ]]; then
     archive_path=$(awk '{print $NF}' <<< "$contents" | grep -E "^(\./)?$prefs_bundle/Root[.]plist$")
     dpkg-deb --fsys-tarfile "$package" | tar -xOf - "$archive_path" > "$plist"
     item_count=$(plutil -extract items raw -expect array -o - "$plist") && [[ $item_count =~ ^[1-9][0-9]*$ ]] || { echo 'Unexpected third-party licenses link' >&2; exit 1; }
-    last_item=$((item_count - 1))
-    [[ $(plutil -extract "items.$last_item.cell" raw -o - "$plist") == PSLinkCell &&
-       $(plutil -extract "items.$last_item.detail" raw -o - "$plist") == AQLicensesListController ]] || { echo 'Unexpected third-party licenses link' >&2; exit 1; }
+    for ((item = 0; item < item_count; item++)); do
+      if [[ $(plutil -extract "items.$item.cell" raw -expect string -o - "$plist" 2>/dev/null) == PSLinkCell &&
+            $(plutil -extract "items.$item.detail" raw -expect string -o - "$plist" 2>/dev/null) == AQLicensesListController ]]; then
+        break
+      fi
+    done
+    (( item < item_count )) || { echo 'Unexpected third-party licenses link' >&2; exit 1; }
   fi
   if [[ -n $icon ]]; then
     [[ $(plutil -extract items.2.cell raw -o - "$plist") == PSGroupCell &&

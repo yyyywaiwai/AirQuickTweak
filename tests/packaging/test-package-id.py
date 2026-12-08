@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 NEW, OLD = 'com.yyyywaiwai.airquick', 'dev.airquick'
 BASE_LICENSES = ['THIRD_PARTY_NOTICES.md', 'NearDrop-UNLICENSE', 'SwiftProtobuf-LICENSE',
                  'SwiftECC-LICENSE', 'BigInt-LICENSE', 'ASN1-LICENSE']
-SDK_LICENSES = ['GoogleNearby-LICENSE', 'GoogleProtobuf-LICENSE', 'UTF8Range-LICENSE',
+SDK_LICENSES = ['LICENSE', 'GoogleNearby-LICENSE', 'GoogleProtobuf-LICENSE', 'UTF8Range-LICENSE',
                 'UKEY2-LICENSE', 'UKEY2-NOTICE', 'NlohmannJson-LICENSE',
                 'MurmurHash3-source.txt', 'Abseil-LICENSE', 'BoringSSL-LICENSE']
 
@@ -24,7 +24,7 @@ def fixture(tmp, name, package, doc_id, sdk=True, architecture='iphoneos-arm64',
             icons=False, missing_icon=False, ble_helper=True, preferences_icon='AirQuick.png', preferences_name_key='QuickShareDeviceName',
             preferences_auto_caps='none', preferences_name_label='', preferences_pop_on_return=True,
             prefs_bundle=True, prefs_bundle_version=None, prefs_localizations=('en', 'ja', 'zh-Hans'),
-            prefs_license_link_last=True):
+            prefs_license_link='last'):
     root = tmp / name
     control = root / 'DEBIAN/control'
     control.parent.mkdir(parents=True)
@@ -74,8 +74,13 @@ def fixture(tmp, name, package, doc_id, sdk=True, architecture='iphoneos-arm64',
             info_values = plistlib.loads((ROOT / 'Sources/AirQuickPrefs/Resources/Info.plist').read_bytes())
             info_values['CFBundleShortVersionString'] = version if prefs_bundle_version is None else prefs_bundle_version
             (bundle / 'Info.plist').write_bytes(plistlib.dumps(info_values))
-            if not prefs_license_link_last:
-                root_values['items'].append({'cell': 'PSGroupCell'})
+            items = root_values['items']
+            link_index = next(i for i, item in enumerate(items) if item.get('detail') == 'AQLicensesListController')
+            link = items.pop(link_index)
+            if prefs_license_link == 'last':
+                items.append(link)
+            elif prefs_license_link == 'nonfinal':
+                items.extend([link, {'cell': 'PSGroupCell'}])
             (bundle / 'Root.plist').write_bytes(plistlib.dumps(root_values))
             for filename in ('AirQuick.png', 'AirQuick@2x.png', 'AirQuick@3x.png',
                              'HeaderIcon.png', 'HeaderIcon@2x.png', 'HeaderIcon@3x.png',
@@ -139,8 +144,10 @@ def main():
                                              prefs_bundle_version='0.0.1')
         missing_prefs_localization = fixture(tmp, 'missing-prefs-localization', NEW, NEW, icons=True,
                                              prefs_localizations=('en', 'ja'))
-        misplaced_license_link = fixture(tmp, 'misplaced-license-link', NEW, NEW, icons=True,
-                                         prefs_license_link_last=False)
+        nonfinal_license_link = fixture(tmp, 'nonfinal-license-link', NEW, NEW, icons=True,
+                                        prefs_license_link='nonfinal')
+        missing_license_link = fixture(tmp, 'missing-license-link', NEW, NEW, icons=True,
+                                       prefs_license_link='missing')
         wrong_preferences_key = fixture(tmp, 'wrong-preferences-key', NEW, NEW, preferences_key='WrongKey')
         missing_preferences_dependency = fixture(tmp, 'missing-preferences-dependency', NEW, NEW,
                                                  preferences_dependency=False)
@@ -154,7 +161,7 @@ def main():
                                       (missing_prefs_bundle, False, False),
                                       (wrong_prefs_bundle_version, False, False),
                                       (missing_prefs_localization, False, False),
-                                      (misplaced_license_link, False, False),
+                                      (nonfinal_license_link, False, True), (missing_license_link, False, False),
                                       (old, False, False), (old, True, True),
                                       (mismatched, False, False), (mismatched, True, False),
                                       (old_mismatched, True, False),

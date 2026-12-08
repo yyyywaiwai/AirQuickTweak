@@ -27,7 +27,7 @@ def load_strings(path):
 
 
 def localized_keys(preferences):
-    """Every string the settings UI shows: Root.plist item texts plus the literals localized in code."""
+    """Root.plist item texts and code literals that need translations."""
     keys = {item[key] for item in preferences['items'] for key in LOCALIZED_ITEM_KEYS if item.get(key)}
     sources = sorted(PREFS_SOURCES.glob('*.m'))
     assert sources, PREFS_SOURCES
@@ -39,7 +39,7 @@ def localized_keys(preferences):
         for literal in literals:
             assert '\\' not in literal, (source, literal)
             keys.add(literal)
-    return keys
+    return keys - {'GitHub'}
 
 
 def main():
@@ -93,12 +93,11 @@ def main():
         'PostNotification': 'com.yyyywaiwai.airquick/preferences-changed',
     }]
     assert type(fields[0]['textFieldShouldPopOnReturn']) is bool
-    assert preferences['items'][-2] == {'cell': 'PSGroupCell'}
-    assert preferences['items'][-1] == {
+    assert [item for item in preferences['items'] if item.get('detail') == 'AQLicensesListController'] == [{
         'cell': 'PSLinkCell',
         'label': 'Licenses',
         'detail': 'AQLicensesListController',
-    }
+    }]
 
     expected_keys = localized_keys(preferences)
     assert 'Licenses' in expected_keys and 'This file could not be read.' in expected_keys, expected_keys
