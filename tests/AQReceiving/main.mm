@@ -118,6 +118,15 @@ int main() { @autoreleasepool {
     assert([states[1] integerValue] == 2 && [infos[1][@"BytesCopied"] intValue] == 50);
     emit(@{@"direction":@"incoming", @"state":@"finished", @"id":@"transfer-1", @"urls":@[[NSURL fileURLWithPath:@"/tmp/airquick-tests/hello.txt"]]});
     assert([states[2] integerValue] == 5 && [infos[2][@"Items"] count] == 1);
+    emit(@{@"direction":@"incoming", @"state":@"consent", @"id":@"folder", @"deviceName":@"Android", @"pin":@"1234", @"kind":@"files", @"files":@[
+        @{@"name":@"same.txt", @"size":@2, @"parentFolder":@"Album/A"}, @{@"name":@"same.txt", @"size":@3, @"parentFolder":@"Album/B"}]});
+    assert(observedFiles.count == 1 && [[observedFiles.anyObject lastPathComponent] isEqual:@"Album"]);
+    assert([infos.lastObject[@"Files"][0][@"FileType"] isEqual:@"public.folder"]);
+    AQReceivingTestRespond(latestNativeID, YES, nil); flush();
+    emit(@{@"direction":@"incoming", @"state":@"finished", @"id":@"folder", @"urls":@[
+        [NSURL fileURLWithPath:@"/tmp/airquick-tests/Album/A/same.txt"], [NSURL fileURLWithPath:@"/tmp/airquick-tests/Album/B/same.txt"]]});
+    assert([states.lastObject integerValue] == 5 && [infos.lastObject[@"Items"] count] == 1);
+    assert([[infos.lastObject[@"Items"][0] lastPathComponent] isEqual:@"Album"]);
     emit(@{@"direction":@"incoming", @"state":@"consent", @"id":@"transfer-2", @"deviceName":@"Android", @"pin":@"1234", @"kind":@"files", @"files":@[@{@"name":@"../bad", @"size":@1}]});
     assert(rejected);
     rejected = NO; consent = NO;

@@ -278,7 +278,9 @@ static NSArray<NSURL *> *AQValidatedURLs(id items) {
         NSURL *url = item;
         if (url.isFileURL) {
             NSDictionary *attributes = [NSFileManager.defaultManager attributesOfItemAtPath:url.path error:nil];
-            if (![attributes[NSFileType] isEqual:NSFileTypeRegular] || ![NSFileManager.defaultManager isReadableFileAtPath:url.path]) return nil;
+            BOOL regular = [attributes[NSFileType] isEqual:NSFileTypeRegular];
+            BOOL folder = [attributes[NSFileType] isEqual:NSFileTypeDirectory] && url.hasDirectoryPath;
+            if ((!regular && !folder) || ![NSFileManager.defaultManager isReadableFileAtPath:url.path]) return nil;
         } else if ([items count] > 1 || !url.scheme.length) return nil;
     }
     return [items copy];

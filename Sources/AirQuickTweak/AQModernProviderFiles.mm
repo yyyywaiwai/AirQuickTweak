@@ -7,6 +7,11 @@
 #import <unistd.h>
 
 // shortcut: 4 GiB per staged transfer and a 64 MiB free-space reserve; make policy configurable when larger shares are required.
+@interface AQFolderTransfer : NSObject
++ (NSDictionary<NSString *, NSNumber *> *)stageFolder:(NSURL *)source to:(NSURL *)destination
+    maxFiles:(NSInteger)count maxBytes:(int64_t)bytes error:(NSError **)error;
+@end
+
 #if AQ_MODERN_PROVIDER_TEST
 static uint64_t AQCopyLimitBytes = 4ULL * 1024 * 1024 * 1024;
 static uint64_t AQCopyReserveBytes = 64ULL * 1024 * 1024;
@@ -31,7 +36,7 @@ static NSError *AQUnsupportedProvider(void) { return [NSError errorWithDomain:NS
 
 static NSString *AQPreferredProviderType(NSItemProvider *provider) {
     // URL and text are checked before generic data; a file URL preserves original bytes.
-    NSArray<NSString *> *types = @[@"public.file-url", @"public.image", @"public.movie", @"public.audio",
+    NSArray<NSString *> *types = @[@"public.file-url", @"public.folder", @"public.image", @"public.movie", @"public.audio",
                                   @"public.vcard", @"com.adobe.pdf", @"public.url", @"public.plain-text", @"public.data"];
     for (NSString *type in types) if ([provider hasItemConformingToTypeIdentifier:type]) return type;
     return nil;
@@ -39,7 +44,7 @@ static NSString *AQPreferredProviderType(NSItemProvider *provider) {
 
 // Never log provider identifiers outside this list, error descriptions, or payloads.
 static NSString *AQProviderChoiceDiagnostic(NSString *type, BOOL text, BOOL plain, BOOL stringObject) {
-    NSArray<NSString *> *allowed = @[@"public.file-url", @"public.image", @"public.movie", @"public.audio",
+    NSArray<NSString *> *allowed = @[@"public.file-url", @"public.folder", @"public.image", @"public.movie", @"public.audio",
                                     @"public.vcard", @"com.adobe.pdf", @"public.url", @"public.plain-text", @"public.data"];
     NSString *fixed = @"none";
     for (NSString *candidate in allowed) if ([candidate isEqual:type]) { fixed = candidate; break; }
@@ -89,6 +94,7 @@ NSArray<NSItemProvider *> *AQModernProvidersFromItemData(id itemData) {
 @property (nonatomic, strong) NSProgress *progress;
 @property (nonatomic) NSUInteger index;
 @property (nonatomic) uint64_t copiedBytes;
+@property (nonatomic) NSUInteger copiedFiles;
 @property (nonatomic) BOOL started;
 @property (nonatomic) BOOL terminal;
 @property (atomic, getter=isClosed) BOOL closed;
@@ -158,12 +164,14 @@ NSArray<NSItemProvider *> *AQModernProvidersFromItemData(id itemData) {
 }
 - (void)loadNext {
     if (self.index == self.providers.count) { [self finish:nil]; return; }
+    if (self.copiedFiles >= 1024) { [self finish:AQPosixError(EFBIG)]; return; }
     id provider = self.providers[self.index];
     if (![provider isKindOfClass:NSItemProvider.class]) { [self finish:[NSError errorWithDomain:NSCocoaErrorDomain code:NSFileReadUnsupportedSchemeError userInfo:nil]]; return; }
     NSString *type = self.types[self.index];
     if (![type isKindOfClass:NSString.class] || !type.length) { [self finish:[NSError errorWithDomain:NSCocoaErrorDomain code:NSFileReadUnsupportedSchemeError userInfo:nil]]; return; }
     NSUInteger index = self.index;
     uint64_t alreadyCopied = self.copiedBytes;
+    NSUInteger availableFiles = 1024 - self.copiedFiles;
     __weak AQModernProviderFiles *weakSelf = self;
     NSObject *replyLock = [NSObject new];
     __block BOOL replied = NO;
@@ -193,6 +201,31 @@ NSArray<NSItemProvider *> *AQModernProvidersFromItemData(id itemData) {
             source = open(url.fileSystemRepresentation, O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK);
             if (source < 0) openingError = AQPosixError(errno);
             else if (fstat(source, &initial) != 0) openingError = AQPosixError(errno);
+            else if (S_ISDIR(initial.st_mode) && ([type isEqual:@"public.file-url"] || [type isEqual:@"public.folder"])) {
+                // The provider can remove the tree when this callback returns.
+                close(source);
+                NSURL *batch = [NSURL fileURLWithPath:[AQTemporaryDirectory() stringByAppendingPathComponent:[@"AirQuick-" stringByAppendingString:NSUUID.UUID.UUIDString]] isDirectory:YES];
+                NSURL *target = [batch URLByAppendingPathComponent:url.lastPathComponent isDirectory:YES];
+                BOOL owned = mkdir(batch.fileSystemRepresentation, 0700) == 0;
+                NSDictionary *stats = nil;
+                if (!owned) openingError = AQPosixError(errno);
+                else stats = [AQFolderTransfer stageFolder:url to:target maxFiles:availableFiles maxBytes:AQCopyLimitBytes - alreadyCopied error:&openingError];
+                if (scoped) [url stopAccessingSecurityScopedResource];
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    if (strongSelf.terminal || strongSelf.index != index || !stats) {
+                        if (owned) [NSFileManager.defaultManager removeItemAtURL:batch error:nil];
+                        if (!strongSelf.terminal && strongSelf.index == index) [strongSelf finish:openingError ?: AQUnsupportedProvider()];
+                        return;
+                    }
+                    [strongSelf.directories addObject:batch];
+                    [strongSelf.files addObject:target];
+                    strongSelf.copiedBytes += [stats[@"size"] unsignedLongLongValue];
+                    strongSelf.copiedFiles += [stats[@"count"] unsignedIntegerValue];
+                    strongSelf.index++;
+                    [strongSelf loadNext];
+                });
+                return;
+            }
             else if (!S_ISREG(initial.st_mode) || initial.st_size < 0) openingError = [NSError errorWithDomain:NSCocoaErrorDomain code:NSFileReadUnsupportedSchemeError userInfo:nil];
             else if (alreadyCopied > AQCopyLimitBytes || (uint64_t)initial.st_size > AQCopyLimitBytes - alreadyCopied) openingError = AQPosixError(EFBIG);
         }
@@ -265,6 +298,7 @@ NSArray<NSItemProvider *> *AQModernProvidersFromItemData(id itemData) {
                 }
                 [strongSelf.directories addObject:directory]; [strongSelf.files addObject:copy];
                 strongSelf.copiedBytes += copied;
+                strongSelf.copiedFiles++;
                 strongSelf.index++;
                 [strongSelf loadNext];
             });

@@ -252,7 +252,8 @@ Open Settings → AirQuick. The page follows the iOS language (English, Japanese
 - Quick Share text and URL shares are limited to 4 MiB of UTF-8.
 - Files to send are limited to 4 GiB in total, 64 MiB of free space is kept on the device, and loading an item from the sharing app times out after 30 seconds.
 - Received files go to the directory that stock AirDrop provides; reception is refused if no valid destination is available.
-- Video, contacts, Live Photos, folders, mixed share types and other apps' file providers are unverified.
+- To send a folder, select it in Files, tap **Share → AirDrop** and choose the Android device. Subfolders are preserved, but hidden files and empty folders are skipped. We verified transfers in both directions between an iPhone 12 mini (iOS 17.0) and Android, including files with the same name in different subfolders.
+- Video, contacts, Live Photos, mixed share types and other apps' file providers are unverified.
 
 ## Reporting problems
 

@@ -47,6 +47,7 @@
 @end
 
 static NSString *AQReceivingFileType(NSURL *url) {
+    if (url.hasDirectoryPath) return @"public.folder";
     NSString *extension = url.pathExtension;
     Class cls = NSClassFromString(@"UTType");
     const char *object[] = {"@"};
@@ -55,6 +56,12 @@ static NSString *AQReceivingFileType(NSURL *url) {
     if (!AQMethodMatchesSignature(object_getClass(type), @selector(identifier), "@", NULL, 0)) return @"public.data";
     id identifier = [type identifier];
     return [identifier isKindOfClass:NSString.class] && [identifier length] && ![identifier hasPrefix:@"dyn."] ? identifier : @"public.data";
+}
+
+static NSArray *AQReceivingFiles(NSSet<NSURL *> *urls) {
+    NSMutableArray *files = [NSMutableArray array];
+    for (NSURL *url in urls) [files addObject:@{@"FileName": url.lastPathComponent, @"FileType": AQReceivingFileType(url)}];
+    return files;
 }
 
 @interface AQLegacyClassroomTransfer : NSObject {
@@ -78,9 +85,7 @@ static NSString *AQReceivingFileType(NSURL *url) {
     _info.autoAccept = NO; _info.hideProgress = NO;
     _info.senderName = name; _info.previewImageData = preview; _info.bundleID = bundle;
     _info.sourceBundleIdentifier = source; _info.itemsDescription = description;
-    NSMutableArray *files = [NSMutableArray array];
-    for (NSURL *url in urls) [files addObject:@{@"FileName": url.lastPathComponent, @"FileType": AQReceivingFileType(url)}];
-    _info.files = files;
+    _info.files = AQReceivingFiles(urls);
     _identifier = NSUUID.UUID.UUIDString;
     _client = [client new];
     if (!_client) return nil;
@@ -114,6 +119,8 @@ static NSString *AQReceivingFileType(NSURL *url) {
 @property(nonatomic, strong) NSURL *destination;
 @property(nonatomic) int64_t total;
 @property(nonatomic) NSUInteger fileCount;
+@property(nonatomic, copy) NSSet<NSString *> *folderNames;
+@property(nonatomic, copy) NSArray *folderTransferFiles;
 @property(nonatomic) BOOL isURL;
 @property(nonatomic) BOOL accepted;
 @property(nonatomic) BOOL askReady;
@@ -177,6 +184,8 @@ static void AQRespondWhenReady(AQIncoming *transfer) {
 static void AQUpdate(AQIncoming *transfer, NSInteger state, NSDictionary *extra, BOOL terminal) {
     NSMutableDictionary *info = [transfer.native.transferInfoDictionary mutableCopy];
     if (!info) { [bridge() cancelTransfer:transfer.identifier]; AQFinish(transfer); return; }
+    // iOS 17 omits FileType for nonexistent directory placeholders and drops the consent prompt.
+    if (transfer.folderTransferFiles) info[@"Files"] = transfer.folderTransferFiles;
     [info addEntriesFromDictionary:extra ?: @{}];
     AQClassroomManager *manager;
     @synchronized (AQIncoming.class) { manager = server; }
@@ -397,6 +406,7 @@ static void AQConsent(NSDictionary *event) {
     BOOL isFile = [kind isEqual:@"files"] || [kind isEqual:@"text"];
     BOOL valid = cls && [name isKindOfClass:NSString.class] && [pin isKindOfClass:NSString.class] && pin.length == 4 && [pin rangeOfCharacterFromSet:NSCharacterSet.decimalDigitCharacterSet.invertedSet].location == NSNotFound && [files isKindOfClass:NSArray.class] && ((isURL && files.count == 0 && [title isKindOfClass:NSString.class] && [title lengthOfBytesUsingEncoding:NSUTF8StringEncoding] <= 1024) || (isFile && files.count > 0));
     NSMutableSet *urls = [NSMutableSet set];
+    NSMutableSet *folders = [NSMutableSet set];
     int64_t total = 0;
     if (valid) for (id item in files) {
         if (![item isKindOfClass:NSDictionary.class]) { valid = NO; break; }
@@ -404,11 +414,23 @@ static void AQConsent(NSDictionary *event) {
         if (![file isKindOfClass:NSString.class] || !file.length || ![file.lastPathComponent isEqual:file] || [file isEqual:@"."] || [file isEqual:@".."] || [file rangeOfString:@"\\"].location != NSNotFound || ![size isKindOfClass:NSNumber.class] || size.longLongValue < 0 || INT64_MAX / 2 - total < size.longLongValue) { valid = NO; break; }
         total += size.longLongValue;
         NSString *path = [@"/var/mobile/Downloads/AirQuick" stringByAppendingPathComponent:NSUUID.UUID.UUIDString];
-        [urls addObject:[NSURL fileURLWithPath:[path stringByAppendingPathComponent:file]]];
+        NSString *parent = item[@"parentFolder"] ?: @"";
+        if (![parent isKindOfClass:NSString.class]) { valid = NO; break; }
+        if (parent.length) {
+            NSString *top = [parent componentsSeparatedByString:@"/"].firstObject;
+            if (!top.length || [top isEqual:@"."] || [top isEqual:@".."] || [top containsString:@"\\"]) { valid = NO; break; }
+            if ([folders containsObject:top]) continue;
+            [folders addObject:top];
+            [urls addObject:[NSURL fileURLWithPath:[path stringByAppendingPathComponent:top] isDirectory:YES]];
+        } else {
+            [urls addObject:[NSURL fileURLWithPath:[path stringByAppendingPathComponent:file] isDirectory:NO]];
+        }
     }
     NSLog(@"AirQuick: receive consent id=%@ classPresent=%d metadataValid=%d", identifier, cls != Nil, valid);
     if (!valid) { [bridge() respondToTransfer:identifier accept:NO destination:nil]; return; }
     AQIncoming *transfer = [AQIncoming new];
+    transfer.folderNames = folders;
+    if (folders.count) transfer.folderTransferFiles = AQReceivingFiles(urls);
     transfer.identifier = identifier; transfer.total = total; transfer.fileCount = files.count; transfer.isURL = isURL;
     NSString *sender = [NSString stringWithFormat:@"%@ (PIN: %@)", name, pin];
     transfer.native = [[cls alloc] initWithAutoAccept:NO hideProgress:NO senderName:sender previewImageData:nil bundleID:@"com.apple.DocumentsApp" sourceBundleID:nil itemsDescription:isURL ? @"リンク" : sender fileURLs:urls resultHandler:^(NSString *nativeID, BOOL accepted, NSError *error) {}];
@@ -465,6 +487,23 @@ void AQStartReceiving(void) {
                         NSString *scheme = url.scheme.lowercaseString;
                         if (url.isFileURL || !url.host.length || !([scheme isEqual:@"http"] || [scheme isEqual:@"https"]) || [url.absoluteString lengthOfBytesUsingEncoding:NSUTF8StringEncoding] > 4 * 1024 * 1024) { valid = NO; break; }
                     } else if (!url.isFileURL) { valid = NO; break; }
+                }
+                // Hand the native receiver one URL per selected folder, not
+                // individual descendants which Files would flatten on import.
+                if (valid && transfer.folderNames.count) {
+                    NSURL *base = transfer.destination.URLByStandardizingPath;
+                    NSString *prefix = [base.path stringByAppendingString:@"/"];
+                    NSMutableOrderedSet *items = [NSMutableOrderedSet orderedSet];
+                    for (NSURL *url in urls) {
+                        NSString *path = url.URLByStandardizingPath.path;
+                        if (![path hasPrefix:prefix]) { valid = NO; break; }
+                        NSArray *parts = [[path substringFromIndex:prefix.length] pathComponents];
+                        if (parts.count == 1) [items addObject:url];
+                        else if ([transfer.folderNames containsObject:parts.firstObject]) {
+                            [items addObject:[base URLByAppendingPathComponent:parts.firstObject isDirectory:YES]];
+                        } else { valid = NO; break; }
+                    }
+                    urls = items.array;
                 }
                 if (valid) AQUpdate(transfer, 5, @{@"Items": urls}, YES);
                 else {

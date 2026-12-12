@@ -70,5 +70,6 @@ after-stage:: verify-core-framework
 	cp "$(AQ_SOURCE_PACKAGES_DIR)/checkouts/SwiftECC/LICENSE" "$(THEOS_STAGING_DIR)/usr/share/doc/com.yyyywaiwai.airquick/SwiftECC-LICENSE"
 	cp "$(AQ_SOURCE_PACKAGES_DIR)/checkouts/BigInt/LICENSE" "$(THEOS_STAGING_DIR)/usr/share/doc/com.yyyywaiwai.airquick/BigInt-LICENSE"
 	cp "$(AQ_SOURCE_PACKAGES_DIR)/checkouts/ASN1/LICENSE" "$(THEOS_STAGING_DIR)/usr/share/doc/com.yyyywaiwai.airquick/ASN1-LICENSE"
+	cp AirQuickCore/licenses/GPL-3.0-only.txt "$(THEOS_STAGING_DIR)/usr/share/doc/com.yyyywaiwai.airquick/"
 	cp AirQuickCore/vendor/google-nearby/licenses/* "$(THEOS_STAGING_DIR)/usr/share/doc/com.yyyywaiwai.airquick/"
 	cp AirQuickCore/THIRD_PARTY_NOTICES.md "$(THEOS_STAGING_DIR)/usr/share/doc/com.yyyywaiwai.airquick/THIRD_PARTY_NOTICES.md"

@@ -45,5 +45,7 @@ clang++ -std=c++17 -fobjc-arc -fblocks -I "$THEOS/vendor/include" -F "$THEOS/ven
   -I .build/tests -I Sources/AirQuickTweak -framework Foundation tests/tweak/AQModernIntegrationTests.mm -o .build/tests/modern-integration
 .build/tests/modern-integration
 clang++ -std=c++17 -fobjc-arc -fblocks -framework Foundation \
-  tests/tweak/AQModernProviderFilesTests.mm -o .build/tests/modern-provider
+  -c tests/tweak/AQModernProviderFilesTests.mm -o .build/tests/modern-provider.o
+xcrun swiftc AirQuickCore/Sources/AirQuickCore/AQFolderTransfer.swift .build/tests/modern-provider.o \
+  -parse-as-library -Xlinker -lc++ -o .build/tests/modern-provider
 .build/tests/modern-provider
